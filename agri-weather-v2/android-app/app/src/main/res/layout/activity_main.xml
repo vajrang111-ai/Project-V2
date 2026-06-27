@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp"
+    android:background="#022c22"
+    tools:context=".MainActivity">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="AgriWeather V2"
+                android:textColor="#34d399"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="5dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Smart Seed Advisor (5 Languages)"
+                android:textColor="#94a3b8"
+                android:textSize="14sp"
+                android:layout_marginBottom="30dp"/>
+
+            <!-- Location Field -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Location / City Name"
+                android:textColor="#94a3b8"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="5dp"/>
+
+            <EditText
+                android:id="@+id/etLocation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="e.g. Kolkata, Mumbai"
+                android:textColor="#f8fafc"
+                android:textColorHint="#475569"
+                android:background="@android:drawable/editbox_background_normal"
+                android:backgroundTint="#0f172a"
+                android:padding="12dp"
+                android:inputType="text"
+                android:layout_marginBottom="20dp"/>
+
+            <!-- Phone Field -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Recipient Mobile Number"
+                android:textColor="#94a3b8"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="5dp"/>
+
+            <EditText
+                android:id="@+id/etPhone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="e.g. +919876543210"
+                android:textColor="#f8fafc"
+                android:textColorHint="#475569"
+                android:background="@android:drawable/editbox_background_normal"
+                android:backgroundTint="#0f172a"
+                android:padding="12dp"
+                android:inputType="phone"
+                android:layout_marginBottom="20dp"/>
+
+            <!-- Techto API Key Field -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Techto SMS API Key (Optional)"
+                android:textColor="#94a3b8"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="5dp"/>
+
+            <EditText
+                android:id="@+id/etApiKey"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Omit to use device SIM card carrier"
+                android:textColor="#f8fafc"
+                android:textColorHint="#475569"
+                android:background="@android:drawable/editbox_background_normal"
+                android:backgroundTint="#0f172a"
+                android:padding="12dp"
+                android:inputType="textPassword"
+                android:layout_marginBottom="30dp"/>
+
+            <!-- Action Button -->
+            <Button
+                android:id="@+id/btnGetForecast"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Get Forecast &amp; Send SMS"
+                android:textColor="#ffffff"
+                android:backgroundTint="#10b981"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:padding="14dp"
+                android:layout_marginBottom="30dp"/>
+
+            <!-- Output Display -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Terminal &amp; Outbox Log"
+                android:textColor="#94a3b8"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="5dp"/>
+
+            <TextView
+                android:id="@+id/tvOutput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minLines="10"
+                android:background="#0f172a"
+                android:textColor="#34d399"
+                android:padding="15dp"
+                android:fontFamily="monospace"
+                android:textSize="12sp"
+                android:text="Ready..."/>
+
+        </LinearLayout>
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

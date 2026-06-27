@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriWeather V2 - Climate Seed Advisor</title>
+  <!-- Google Fonts & Tailwind-like modern styles -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#10b981">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #064e3b 50%, #022c22 100%);
+      --glass-bg: rgba(15, 23, 42, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --accent-green: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.15);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      max-width: 600px;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .logo-container img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px var(--accent-green));
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #34d399, #059669);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.025em;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 800px;
+      padding: 2rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      margin-bottom: 2rem;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .form-group-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 100px;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+
+    @media (max-width: 768px) {
+      .form-group-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-field label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input, select {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      color: var(--text-main);
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 0.85rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* States */
+    .state-panel {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+
+    .loading-spinner {
+      border: 4px solid rgba(255, 255, 255, 0.1);
+      border-left-color: var(--accent-green);
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1.5rem;
+    }
+
+    /* Result Styling */
+    .weather-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .weather-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+    }
+
+    .weather-main-info h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .badge-lang {
+      background: var(--accent-glow);
+      color: var(--accent-green);
+      border: 1px solid var(--accent-green);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+      display: inline-block;
+    }
+
+    .weather-summary-metrics {
+      text-align: right;
+    }
+
+    @media (max-width: 640px) {
+      .weather-summary-metrics {
+        text-align: left;
+      }
+    }
+
+    .temp-big {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: #34d399;
+    }
+
+    .rain-text {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* 5-day grid */
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 640px) {
+      .forecast-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .forecast-day-card {
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .forecast-day-card:hover {
+      border-color: rgba(16, 185, 129, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .forecast-date {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .forecast-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .forecast-temp {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .forecast-rain {
+      font-size: 0.75rem;
+      color: #60a5fa;
+      margin-top: 0.25rem;
+    }
+
+    /* Seed Recommendations */
+    .seeds-section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: #34d399;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .seeds-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .seed-card {
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px solid rgba(16, 185, 129, 0.15);
+      border-radius: 18px;
+      padding: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .seed-card:hover {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    @media (max-width: 640px) {
+      .seed-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .seed-info {
+      flex: 1;
+    }
+
+    .seed-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .seed-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .seed-badge {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .seed-detail {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .seed-detail strong {
+      color: var(--text-main);
+    }
+
+    .seed-advice {
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      color: #e2e8f0;
+      border-left: 2px solid var(--accent-green);
+      padding-left: 0.75rem;
+    }
+
+    .seed-score-gauge {
+      text-align: center;
+      min-width: 80px;
+    }
+
+    @media (max-width: 640px) {
+      .seed-score-gauge {
+        align-self: flex-end;
+      }
+    }
+
+    .score-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 3px solid rgba(16, 185, 129, 0.2);
+      border-top-color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #34d399;
+      margin: 0 auto 0.25rem;
+    }
+
+    .score-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    /* Outbox Carrier Log box */
+    .outbox-box {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.25rem;
+    }
+
+    .outbox-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .outbox-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .outbox-status-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: #0284c7;
+      color: #e0f2fe;
+    }
+
+    .outbox-content {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #34d399;
+      white-space: pre-wrap;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-container">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 18H11V16H13V18ZM13 14H11V8H13V14ZM12 4C10.9 4 10 4.9 10 6C10 7.1 10.9 8 12 8C13.1 8 14 7.1 14 6C14 4.9 13.1 4 12 4Z" fill="#10B981"/>
+      </svg>
+      <h1>AgriWeather V2</h1>
+    </div>
+    <p class="subtitle">Smart Climate Seed Recommendations for Indian Farmers (Top 5 Languages)</p>
+  </header>
+
+  <main class="card">
+    <form id="recommendationForm">
+      <div class="form-group-row">
+        <div class="form-field">
+          <label for="location">Location / City Name</label>
+          <input type="text" id="location" placeholder="e.g. Kolkata, Mumbai, Jaipur" required>
+        </div>
+        <div class="form-field">
+          <label for="phoneNumber">Mobile Number</label>
+          <input type="tel" id="phoneNumber" placeholder="e.g. +919876543210" required>
+        </div>
+        <button type="submit" id="submitBtn" class="btn">
+          <span>Submit</span>
+        </button>
+      </div>
+    </form>
+
+    <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 2rem 0;">
+
+    <!-- Initial Empty State -->
+    <div id="emptyState" class="state-panel">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" style="margin: 0 auto 1rem; opacity: 0.5;">
+        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 16H11V14H13V16ZM13 12H11V8H13V12Z" fill="#94A3B8"/>
+      </svg>
+      <h3 style="color: var(--text-muted); font-size: 1.1rem; font-weight: 500;">No recommendation generated yet</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">Enter a location and mobile number to query weather-appropriate crops.</p>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="state-panel" style="display: none;">
+      <div class="loading-spinner"></div>
+      <h3 style="font-size: 1.1rem; font-weight: 600;">Analyzing Weather & Crops...</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">Calculating match suitability and translating to local language.</p>
+    </div>
+
+    <!-- Results Panel -->
+    <div id="resultsContent" style="display: none;">
+      <div class="weather-header">
+        <div class="weather-main-info">
+          <h2 id="resolvedCity">Mumbai, Maharashtra, India</h2>
+          <span id="languageBadge" class="badge-lang">Marathi (mr)</span>
+        </div>
+        <div class="weather-summary-metrics">
+          <div id="summaryTemp" class="temp-big">28.5°C</div>
+          <div id="summaryRain" class="rain-text">Rain: 45.2mm (Wet/Rainy)</div>
+        </div>
+      </div>
+
+      <!-- 5-Day Forecast -->
+      <div class="forecast-grid" id="forecastGrid">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <h3 class="seeds-section-title">Optimal Crop Seeds</h3>
+      <div class="seeds-list" id="seedsList">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Outbox Message Log -->
+      <div class="outbox-box">
+        <div class="outbox-title-row">
+          <span class="outbox-title">Carrier SMS Message Broadcast</span>
+          <span id="outboxStatus" class="outbox-status-badge">Mock Outbox Mode</span>
+        </div>
+        <div class="outbox-content" id="outboxText">
+          Loading SMS payload...
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>AgriWeather V2 PWA Client • Works Offline</p>
+  </footer>
+
+  <script>
+    const form = document.getElementById('recommendationForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const emptyState = document.getElementById('emptyState');
+    const loadingState = document.getElementById('loadingState');
+    const resultsContent = document.getElementById('resultsContent');
+
+    // Language code to full name map
+    const LANG_MAP = {
+      'hi': 'Hindi (हिन्दी)',
+      'bn': 'Bengali (বাংলা)',
+      'mr': 'Marathi (मराठी)',
+      'te': 'Telugu (తెలుగు)',
+      'ta': 'Tamil (தமிழ்)',
+      'en': 'English'
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const location = document.getElementById('location').value.trim();
+      const phoneNumber = document.getElementById('phoneNumber').value.trim();
+
+      if (!location || !phoneNumber) return;
+
+      emptyState.style.display = 'none';
+      resultsContent.style.display = 'none';
+      loadingState.style.display = 'block';
+      submitBtn.disabled = true;
+
+      try {
+        const response = await fetch('/api/recommend', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ location, phoneNumber })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || 'Failed to fetch recommendations');
+        }
+
+        renderResults(data);
+      } catch (err) {
+        alert(err.message || 'Error occurred during request');
+        emptyState.style.display = 'block';
+        resultsContent.style.display = 'none';
+      } finally {
+        loadingState.style.display = 'none';
+        submitBtn.disabled = false;
+      }
+    });
+
+    function renderResults(data) {
+      // 1. Render main header info
+      document.getElementById('resolvedCity').textContent = data.location.resolvedName;
+      const lang = data.location.language || 'en';
+      document.getElementById('languageBadge').textContent = LANG_MAP[lang] || lang;
+      
+      const summary = data.weatherSummary;
+      document.getElementById('summaryTemp').textContent = `${summary.avgMaxTemp}${summary.temperatureUnit}`;
+      document.getElementById('summaryRain').textContent = `Rain: ${summary.totalPrecipitation}${summary.precipitationUnit} (${summary.climateType})`;
+
+      // 2. Render 5-day grid
+      const grid = document.getElementById('forecastGrid');
+      grid.innerHTML = '';
+      data.forecast.forEach(day => {
+        const div = document.createElement('div');
+        div.className = 'forecast-day-card';
+        
+        // Match weather emoji
+        let emoji = '☀️';
+        const code = day.weatherCode;
+        if (code === 3) emoji = '☁️';
+        else if (code >= 51 && code <= 67) emoji = '🌧️';
+        else if (code >= 80 && code <= 82) emoji = '🌦️';
+        else if (code >= 95) emoji = '⛈️';
+        
+        const dateFormatted = new Date(day.date).toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric' });
+
+        div.innerHTML = `
+          <div class="forecast-date">${dateFormatted}</div>
+          <div class="forecast-icon">${emoji}</div>
+          <div class="forecast-temp">${day.maxTemp}° / ${day.minTemp}°</div>
+          <div class="forecast-rain">${day.precipitation}mm</div>
+        `;
+        grid.appendChild(div);
+      });
+
+      // 3. Render Seed Recommendations
+      const list = document.getElementById('seedsList');
+      list.innerHTML = '';
+      data.recommendations.forEach(rec => {
+        const div = document.createElement('div');
+        div.className = 'seed-card';
+        div.innerHTML = `
+          <div class="seed-info">
+            <div class="seed-title-row">
+              <span class="seed-name">${rec.name}</span>
+              <span class="seed-badge">${rec.cropType}</span>
+            </div>
+            <div class="seed-detail">Optimal Temperature: <strong>${rec.optimalRange}</strong></div>
+            <div class="seed-detail">Water Needs: <strong>${rec.waterNeed}</strong> | Soil: <strong>${rec.soilType}</strong></div>
+            <div class="seed-advice">${rec.suitabilityReason}</div>
+          </div>
+          <div class="seed-score-gauge">
+            <div class="score-circle">${rec.matchScore}%</div>
+            <div class="score-lbl">Match</div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+
+      // 4. Outbox Carrier Log
+      const carrier = data.carrierResult;
+      const statusBadge = document.getElementById('outboxStatus');
+      const outboxText = document.getElementById('outboxText');
+
+      if (carrier.carrier === 'twilio' && carrier.status === 'sent') {
+        statusBadge.textContent = 'TWILIO NETWORK SENT';
+        statusBadge.style.background = '#059669'; // Green
+        outboxText.textContent = `Carrier Status: Transmitted via Twilio\nRecipient: ${carrier.to}\nMessage SID: ${carrier.messageId}\n\n[MESSAGE BODY]\n${carrier.body}`;
+      } else if (carrier.carrier === 'techto' && carrier.status === 'sent') {
+        statusBadge.textContent = 'TECHTO NETWORK SENT';
+        statusBadge.style.background = '#059669'; // Green
+        outboxText.textContent = `Carrier Status: Transmitted via Techto\nRecipient: ${data.carrierResult.to || document.getElementById('phoneNumber').value}\nMessage ID: ${carrier.messageId}\n\n[MESSAGE BODY]\n${data.carrierResult.body || data.recommendations.map((r, i) => `${i+1}. ${r.name}`).join('\n')}`;
+      } else {
+        statusBadge.textContent = 'MOCK CARRIER OUTBOX';
+        statusBadge.style.background = '#0284c7'; // Blue
+        outboxText.textContent = carrier.message;
+      }
+
+      resultsContent.style.display = 'block';
+    }
+
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Service Worker registered successfully!', reg.scope))
+          .catch(err => console.error('Service Worker registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
